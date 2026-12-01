@@ -1,0 +1,7 @@
+/target
+# Plugins: Build-Ausgabe und die daraus kopierten DLLs (plugins\build.bat erzeugt sie)
+/plugins/target
+/plugins/*/*.dll
+*.png
+!docs/**/*.png
+!assets/*.png

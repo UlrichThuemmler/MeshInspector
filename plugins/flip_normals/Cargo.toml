@@ -1,0 +1,14 @@
+[package]
+name = "flip_normals"
+description = "Beispiel-Plugin: dreht Normalen und Wicklung"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+meshinspector-plugin = { path = "../sdk" }

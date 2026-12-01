@@ -1,0 +1,47 @@
+[package]
+name = "meshinspector"
+version = "1.0.0"
+edition = "2021"
+description = "Fast native Windows viewer for inspecting FBX and glTF assets"
+authors = ["Ulrich Thümmler"]
+license = "MIT"
+repository = "https://github.com/UlrichThuemmler/MeshInspector"
+readme = "README.md"
+
+[dependencies]
+eframe = { version = "0.36.2", default-features = false, features = ["wgpu", "default_fonts"] }
+egui = "0.36.2"
+egui-wgpu = "0.36.2"
+wgpu = "30.0.1"
+glam = { version = "0.33.7", features = ["bytemuck"] }
+bytemuck = { version = "1", features = ["derive"] }
+log = "0.4"
+env_logger = "0.11"
+ufbx = "0.11.4"
+gltf = { version = "1.4.1", default-features = false, features = ["utils", "names", "KHR_materials_pbrSpecularGlossiness"] }
+mikktspace = "0.3.0"
+memmap2 = "0.9"
+rayon = "1.12"
+thiserror = "2"
+base64 = "0.23"
+rfd = "0.17.2"
+image = { version = "0.25", default-features = false, features = ["hdr", "png", "jpeg", "tga", "exr"] }
+half = { version = "2", features = ["bytemuck"] }
+ddsfile = "0.6"
+# Lädt Plugin-DLLs auf Klick (src/plugin/loader.rs). Kein neues Crate im Baum: wgpu bringt
+# dieselbe Version ohnehin mit.
+libloading = "0.8"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Abhängigkeiten auch im Debug-Build optimieren, sonst ist der Viewport
+# beim Entwickeln unbrauchbar langsam. Unser eigener Code bleibt debugbar.
+[profile.dev.package."*"]
+opt-level = 2
+
+[build-dependencies]
+winresource = "0.1"

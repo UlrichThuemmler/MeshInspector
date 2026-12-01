@@ -1,0 +1,34 @@
+MeshInspector - schneller Viewer für FBX- und glTF-Assets
+=========================================================
+(English: see README.txt)
+
+Öffnet .fbx-, .gltf- und .glb-Dateien in Sekundenbruchteilen und zeigt, was
+beim Prüfen eines Assets zählt: Tris je Mesh, Drahtgitter, Normalen, UVs,
+Normal Maps, Material-IDs und Texturen unter PBR-Beleuchtung.
+
+START
+  meshinspector.exe starten. Es gibt nichts zu installieren.
+  Die Ordner "plugins" und "hdri" bleiben neben der Exe.
+  Dateien per Drag and Drop ins Fenster, mit Strg+O oder über
+  "Öffnen mit" -> meshinspector.exe bei einer .fbx/.glb-Datei öffnen.
+  F10 (oder das ? im Viewport) zeigt alle Maus- und Tastenbefehle.
+
+EINSTELLUNGEN
+  Zahnrad im Viewport: Sprache (Englisch/Deutsch) und Umgebungs-HDRI.
+  Gespeichert in settings.ini neben der Exe (löschen = Standardwerte).
+  Eigene HDRIs: .hdr- oder .exr-Dateien in den Ordner "hdri" legen.
+
+PLUGINS
+  Stecker-Icon rechts oben im Viewport. Plugins werden erst geladen, wenn
+  man sie startet. Größere Plugins haben eine eigene README.md.
+
+HINWEIS ZUR WINDOWS-WARNUNG
+  Das Programm ist nicht digital signiert. Beim ersten Start kann Windows
+  "Der Computer wurde durch Windows geschützt" anzeigen.
+  -> "Weitere Informationen" -> "Trotzdem ausführen".
+
+VORAUSSETZUNGEN
+  Windows 10/11 (64 Bit), Grafikkarte mit DirectX 12.
+
+Quellcode, Anleitung und Lizenz (MIT):
+  https://github.com/UlrichThuemmler/MeshInspector

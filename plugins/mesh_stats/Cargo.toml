@@ -1,0 +1,14 @@
+[package]
+name = "mesh_stats"
+description = "Beispiel-Plugin: Mesh-Statistik mit eigenem Panel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+meshinspector-plugin = { path = "../sdk" }

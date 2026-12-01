@@ -1,0 +1,7 @@
+name = "Mesh statistics"
+name_de = "Mesh-Statistik"
+description = "Surface area, UV area, open edges and degenerate triangles of the scene or the selected meshes."
+description_de = "Oberfläche, UV-Fläche, offene Kanten und degenerierte Dreiecke der Szene oder der selektierten Meshes."
+kind = "function"
+library = "mesh_stats.dll"
+abi = 1

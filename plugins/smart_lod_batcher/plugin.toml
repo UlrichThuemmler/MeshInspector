@@ -1,0 +1,6 @@
+name = "SmartLodBatcher"
+description = "UV-first lowpoly: paint UV seams, generate a UV map, reduce UV-aware with QEM, check and export."
+description_de = "UV-first Lowpoly: UV-Seams malen, UV-Map erzeugen, UV-bewusst per QEM reduzieren, prüfen und exportieren."
+kind = "tool"
+library = "smart_lod_batcher.dll"
+abi = 1

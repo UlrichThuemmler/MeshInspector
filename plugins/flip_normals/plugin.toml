@@ -1,0 +1,10 @@
+# Manifest: wird beim Öffnen der Plugin-Liste gelesen. Die DLL wird erst geladen,
+# wenn das Plugin in der Liste gestartet wird. name/description sind Englisch (und der
+# Rückfall), name_de/description_de die deutsche Fassung.
+name = "Flip normals"
+name_de = "Normalen umdrehen"
+description = "Flips normals and winding of the selected meshes, or of all meshes without a selection. The result appears as a variant next to the original."
+description_de = "Dreht Normalen und Wicklung der selektierten Meshes, ohne Selektion aller Meshes. Das Ergebnis erscheint als Variante neben dem Original."
+kind = "mesh-script"
+library = "flip_normals.dll"
+abi = 1

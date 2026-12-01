@@ -1,0 +1,8 @@
+[package]
+name = "meshinspector-plugin"
+description = "SDK für MeshInspector-Plugins: C-ABI und sichere Rust-Hülle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true

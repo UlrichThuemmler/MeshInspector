@@ -1,0 +1,17 @@
+# Eigener Workspace für das Plugin-SDK und die Beispiel-Plugins. Bewusst getrennt vom
+# MeshInspector-Crate: Die Exe hängt von nichts hier ab, und ein Plugin baut in Sekunden,
+# ohne wgpu oder egui zu kennen. Bauen: plugins\build.bat (siehe README.md).
+[workspace]
+resolver = "2"
+members = ["sdk", "flip_normals", "mesh_stats", "smart_lod_batcher"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+authors = ["Ulrich Thümmler"]
+license = "MIT"
+repository = "https://github.com/UlrichThuemmler/MeshInspector"
+
+[profile.release]
+opt-level = 3
+strip = true

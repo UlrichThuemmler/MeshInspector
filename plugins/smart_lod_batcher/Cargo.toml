@@ -1,0 +1,14 @@
+[package]
+name = "smart_lod_batcher"
+description = "UV-first Lowpoly-/LOD-Generator: Seams malen, UVs erzeugen, UV-bewusst reduzieren"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+meshinspector-plugin = { path = "../sdk" }
