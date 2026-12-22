@@ -4,25 +4,25 @@ version = 4
 
 [[package]]
 name = "flip_normals"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "meshinspector-plugin",
 ]
 
 [[package]]
 name = "mesh_stats"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "meshinspector-plugin",
 ]
 
 [[package]]
 name = "meshinspector-plugin"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "smart_lod_batcher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "meshinspector-plugin",
 ]

@@ -6,7 +6,7 @@ resolver = "2"
 members = ["sdk", "flip_normals", "mesh_stats", "smart_lod_batcher"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 authors = ["Ulrich Thümmler"]
 license = "MIT"

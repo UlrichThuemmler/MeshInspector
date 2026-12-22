@@ -1,6 +1,6 @@
 [package]
 name = "meshinspector"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Fast native Windows viewer for inspecting FBX and glTF assets"
 authors = ["Ulrich Thümmler"]

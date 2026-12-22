@@ -247,12 +247,9 @@ pub fn show(
     let texts = tr();
     let mut clicked = None;
 
-    if status.pending.is_some() {
-        ui.horizontal(|ui| {
-            ui.spinner();
-            ui.weak(texts.environment_computing);
-        });
-    }
+    // Keine eigene Statuszeile für „Umgebung wird berechnet“: Sie stünde nur während des
+    // Wechsels über dem Raster und ließe alle Bilder springen. Die gewählte Kachel zeigt das
+    // Rechnen selbst (abgedunkelt mit Spinner), der Text steht in ihrem Hover (`cell`).
 
     match &picker.listing {
         Listing::Idle | Listing::Scanning => {
@@ -329,6 +326,9 @@ fn cell(ui: &mut egui::Ui, entry: &Entry, selected: bool, pending: bool) -> bool
         .inner;
     let failed = matches!(entry.thumb, ThumbState::Failed(_));
     let response = response.on_hover_ui(|ui| {
+        if pending {
+            ui.weak(texts.environment_computing);
+        }
         match &entry.file {
             None => {
                 ui.label(texts.environment_builtin_hint);

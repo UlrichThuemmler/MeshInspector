@@ -22,6 +22,8 @@ use crate::paint::{joined_paths, Baked, Stroke, SurfacePoint};
 const SNAP: f32 = 0.04;
 /// Safety net against walking in circles on broken geometry.
 const MAX_STEPS: usize = 200_000;
+/// Steps without getting closer to the target after which a walk gives up.
+const MAX_STALL: usize = 4096;
 
 /// Where a point lies relative to a triangle.
 enum Location {
@@ -266,7 +268,9 @@ impl Cutter {
     }
 
     /// Walks from the mesh point `from` to `target`, adding a seam edge for every piece,
-    /// and returns the mesh point at the target. `None` if the surface ends on the way.
+    /// and returns the mesh point at the target. `None` if the surface ends on the way,
+    /// or if the walk stops getting closer (broken geometry, a target that is not a
+    /// number): every step can split an edge, so an endless walk grows the mesh.
     ///
     /// The path is the cut of the surface with the plane through the current point, the
     /// target and `normal` (the surface normal around the segment). Against one fixed
@@ -275,12 +279,26 @@ impl Cutter {
     /// plane instead can pick the wrong side of a fold and lose the way.
     fn walk(&mut self, from: u32, target: V3, normal: V3) -> Option<u32> {
         let mut current = from;
+        let mut closest = f32::INFINITY;
+        let mut stall = 0usize;
         for _ in 0..MAX_STEPS {
             let here = self.position(current);
             let to_target = math::sub(target, here);
             let remaining = math::length(to_target);
             if remaining <= f32::EPSILON * 16.0 {
                 return Some(current);
+            }
+            if !remaining.is_finite() {
+                return None;
+            }
+            if remaining < closest {
+                closest = remaining;
+                stall = 0;
+            } else {
+                stall += 1;
+                if stall > MAX_STALL {
+                    return None;
+                }
             }
             let direction = math::scale(to_target, 1.0 / remaining);
 
@@ -308,6 +326,9 @@ impl Cutter {
                     continue;
                 }
                 let t = sa / (sa - sb);
+                if !t.is_finite() {
+                    continue;
+                }
                 let crossing = math::lerp(pa, pb, t);
                 let forward = math::dot(math::sub(crossing, here), direction);
                 if forward <= 0.0 {
@@ -349,13 +370,37 @@ impl Cutter {
     }
 
     fn stroke(&mut self, path: &[SurfacePoint]) {
-        let Some(first) = path.first() else {
+        // A sample picked on a degenerate triangle can come without a position (NaN).
+        // It must not become a mesh point: the stroke breaks there like at a gap.
+        let finite = |p: &SurfacePoint| p.position.iter().all(|c| c.is_finite());
+        let mut samples = path.iter();
+        let Some(first) = samples.by_ref().find(|p| finite(p)) else {
             return;
         };
         let mut current = self.start(first);
         let mut previous_normal = first.normal;
-        for sample in &path[1..] {
-            let normal = math::normalize(math::add(previous_normal, sample.normal));
+        let mut broken = false;
+        for sample in samples {
+            if !finite(sample) {
+                broken = true;
+                continue;
+            }
+            if broken {
+                broken = false;
+                self.gaps += 1;
+                current = self.start(sample);
+                previous_normal = sample.normal;
+                continue;
+            }
+            // Normals that point against each other (two sheets lying on top of each
+            // other, like a lid resting on a rim) sum to almost nothing: the sum then has
+            // no usable direction, and the sample's own normal is taken instead.
+            let sum = math::add(previous_normal, sample.normal);
+            let normal = if math::length(sum) > 1e-4 {
+                math::normalize(sum)
+            } else {
+                sample.normal
+            };
             previous_normal = sample.normal;
             match self.walk(current, sample.position, normal) {
                 Some(point) => current = point,
@@ -697,5 +742,90 @@ mod tests {
             .filter(|e| e.kind & crate::mesh::SEAM != 0)
             .count();
         assert!(after * 2 < before, "seam edges {before} -> {after}");
+    }
+    /// The teapot case: the lid rests on the rim of the body, two sheets on top of each
+    /// other with opposite normals, and the plane cut through both reaches the poles,
+    /// where the picker finds degenerate triangles and returns samples without a
+    /// position. The walk towards such a sample used to split edges at NaN, every step
+    /// doubling a fan, for up to `MAX_STEPS` steps: hours instead of milliseconds.
+    #[test]
+    fn stacked_sheets_with_opposite_normals_and_a_broken_sample_cut_quickly() {
+        let n = 10;
+        let row = (n + 1) as u32;
+        let mut positions = Vec::new();
+        let mut normals = Vec::new();
+        let mut indices = Vec::new();
+        for (sheet, up) in [(0u32, 1.0f32), (1, -1.0)] {
+            let base = sheet * row * row;
+            for z in 0..=n {
+                for x in 0..=n {
+                    positions.push([x as f32 / n as f32, 0.0, z as f32 / n as f32]);
+                    normals.push([0.0, up, 0.0]);
+                }
+            }
+            for z in 0..n as u32 {
+                for x in 0..n as u32 {
+                    let i = base + z * row + x;
+                    // The lower sheet is wound the other way: it faces down.
+                    indices.extend_from_slice(&if up > 0.0 {
+                        [i, i + row, i + 1, i + 1, i + row, i + row + 1]
+                    } else {
+                        [i, i + 1, i + row, i + 1, i + row + 1, i + row]
+                    });
+                }
+            }
+        }
+        let uvs = vec![[0.0, 0.0]; positions.len()];
+        let sections = [crate::mesh::SectionRange {
+            material: 0,
+            first_index: 0,
+            index_count: indices.len() as u32,
+        }];
+        let source = WorkMesh::from_arrays(
+            "lid_on_rim",
+            &positions,
+            &normals,
+            &uvs,
+            &indices,
+            &sections,
+        );
+        let lower = (n * n * 2) as u32;
+
+        // The stroke hops between the sheets: neighbouring normals cancel out.
+        let flat = straight_stroke(&shapes::grid(n, |_, _| 0.0, false), n, 0.537);
+        let mut points: Vec<SurfacePoint> = flat
+            .points
+            .iter()
+            .enumerate()
+            .map(|(i, p)| SurfacePoint {
+                tri: if i % 2 == 1 { p.tri + lower } else { p.tri },
+                normal: [0.0, if i % 2 == 1 { -1.0 } else { 1.0 }, 0.0],
+                ..*p
+            })
+            .collect();
+        // What the picker returns on a degenerate triangle.
+        points[3] = SurfacePoint {
+            position: [f32::NAN; 3],
+            normal: [0.0; 3],
+            ..points[3]
+        };
+
+        let started = std::time::Instant::now();
+        let (cut_mesh, baked) = cut(&source, 0, &[Arc::new(Stroke { points })], 0.0);
+        let took = started.elapsed();
+        assert!(took.as_secs_f32() < 1.0, "cut took {took:?}");
+        assert!(
+            cut_mesh.points.iter().flatten().all(|c| c.is_finite()),
+            "NaN point in the cut mesh"
+        );
+        // The broken sample is skipped like a hole; the rest of the stroke is cut.
+        assert_eq!(baked.gaps, 1);
+        assert!(baked.edges.len() >= 10, "{} seam edges", baked.edges.len());
+        for p in seam_points(&cut_mesh, &baked) {
+            assert!(
+                (p[2] - 0.537).abs() < 1e-5 && p[1] == 0.0,
+                "seam point off the line: {p:?}"
+            );
+        }
     }
 }
